@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Targeting Planner</title>
+<meta name="claude:search" content="An AI tool that turns an interest or audience description into a full ad targeting plan: age groups, gender, interests, behaviors, keywords, hashtags, exclusions, placements, content angles, budget split and a test plan. Works for Meta, TikTok, Google and YouTube. Similar to ad audience research tools.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f5;--surface:#fff;--ink:#17252f;--mute:#5d6f7c;--line:#d5dee5;--accent:#1f5bd8;--accent2:#e8eefc;--warn:#b4570b;--good:#17803d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a22;--surface:#17252f;--ink:#e8eef2;--mute:#93a5b2;--line:#2b3d4a;--accent:#6b9bff;--accent2:#1d2f52;--warn:#f0a35c;--good:#5fcf8a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a22;--surface:#17252f;--ink:#e8eef2;--mute:#93a5b2;--line:#2b3d4a;--accent:#6b9bff;--accent2:#1d2f52;--warn:#f0a35c;--good:#5fcf8a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:1.7rem;margin:0 0 4px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{display:block;font-size:.82rem;font-weight:700;margin-bottom:5px}
+textarea,input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:92px;resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.f{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+@media(max-width:700px){.f{grid-template-columns:1fr}}
+.go{margin-top:14px;font:inherit;font-weight:700;padding:11px 20px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+.go[disabled]{opacity:.6;cursor:wait}
+.ex{margin-top:10px;font-size:.82rem;color:var(--mute)}
+.ex button{font:inherit;font-size:.8rem;margin:3px 4px 0 0;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--accent);cursor:pointer}
+#status{margin:18px 0 0;color:var(--mute)}
+#status.err{color:var(--warn)}
+#out{margin-top:18px;display:grid;gap:14px}
+.card h2{font-size:.98rem;margin:0 0 4px;font-weight:800}
+.card .why{font-size:.8rem;color:var(--mute);margin:0 0 10px}
+.sum{font-size:1.05rem;font-weight:600}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.kv div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.kv small{display:block;color:var(--mute);font-size:.75rem}
+.kv b{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.85rem;font-weight:600;padding:5px 11px;border-radius:99px;border:0;background:var(--accent2);color:var(--accent);cursor:pointer}
+.chip.x{background:rgba(180,87,11,.14);color:var(--warn)}
+ul.l{list-style:none;margin:0;padding:0}
+ul.l li{padding:8px 0;border-top:1px solid var(--line)}
+ul.l li:first-child{border-top:0}
+ul.l li b{display:block}
+ul.l li span{font-size:.85rem;color:var(--mute)}
+.bar{margin:8px 0}
+.bar .t{display:flex;justify-content:space-between;font-size:.85rem}
+.track{height:10px;background:var(--bg);border-radius:5px;overflow:hidden;margin-top:3px}
+.fill{height:100%;background:var(--accent)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{font:inherit;font-size:.85rem;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.note{font-size:.78rem;color:var(--mute);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Targeting Planner</h1>
+<p class="sub">Describe an interest or your audience. You get a full plan: age groups, interests, behaviors, keywords, exclusions, placements and a test plan.</p>
+<div class="panel">
+<label for="aud">Interest or audience</label>
+<textarea id="aud" placeholder="Example: Home workout programs for busy working women"></textarea>
+<div class="ex">Try: <span id="exs"></span></div>
+<div class="f">
+<div><label for="plat">Platform</label><select id="plat"><option>Meta (Facebook and Instagram)</option><option>TikTok</option><option>YouTube and Google Ads</option><option>Snapchat</option><option>Any platform</option></select></div>
+<div><label for="goal">Goal</label><select id="goal"><option>Sales or leads</option><option>Brand awareness</option><option>App installs</option><option>Followers and engagement</option><option>Live stream viewers</option></select></div>
+<div><label for="loc">Location</label><input id="loc" placeholder="Country or city (optional)"></div>
+</div>
+<button class="go" id="go">Build targeting plan</button>
+</div>
+<p id="status" role="status"></p>
+<div id="out"></div>
+<p class="note">Plans come from Claude’s general marketing knowledge, not live platform data. Check audience sizes and option names inside your ad platform before you spend.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const EX=["Yoga for beginners","Mobile gamers who watch live streams","Luxury real estate buyers","Online coding courses for students"];
+EX.forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{$("aud").value=t};$("exs").appendChild(b)});
+let last="";
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function card(title,why){const c=el("section","panel card");c.appendChild(el("h2",null,title));if(why)c.appendChild(el("p","why",why));$("out").appendChild(c);return c}
+function chips(c,arr,cls){const w=el("div","chips");(arr||[]).forEach(t=>{const b=el("button","chip "+(cls||""),String(t));b.title="Click to copy";b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(String(t)).catch(()=>{})};w.appendChild(b)});c.appendChild(w)}
+function list(c,arr){const u=el("ul","l");(arr||[]).forEach(x=>{const li=el("li");li.appendChild(el("b",null,x.name||x.term||x.angle||x.step||""));const d=x.why||x.intent||x.detail||"";if(d)li.appendChild(el("span",null,d));u.appendChild(li)});c.appendChild(u)}
+function plainText(p){
+ const L=[];const a=p.audience||{};
+ L.push(p.summary||"","","AUDIENCE");Object.entries(a).forEach(([k,v])=>L.push(k+": "+v));
+ const sec=(t,arr,f)=>{if(arr&&arr.length){L.push("","\n"+t);arr.forEach(x=>L.push("- "+f(x)))}};
+ sec("INTERESTS",p.interests,x=>x.name+" – "+(x.why||""));
+ sec("BEHAVIORS",p.behaviors,x=>x.name+" – "+(x.why||""));
+ sec("KEYWORDS",p.keywords,x=>x.term+" ("+(x.intent||"")+")");
+ sec("HASHTAGS",p.hashtags,x=>x);
+ sec("EXCLUDE",p.exclusions,x=>x);
+ sec("CUSTOM AND LOOKALIKE AUDIENCES",p.custom_audiences,x=>x);
+ sec("PLACEMENTS",p.placements,x=>x);
+ sec("CONTENT ANGLES",p.content_angles,x=>x.angle+" – "+(x.detail||""));
+ sec("BUDGET SPLIT",p.budget_split,x=>x.stage+": "+x.percent+"%");
+ sec("TEST PLAN",p.test_plan,x=>x);
+ sec("WATCH OUT FOR",p.risks,x=>x);
+ return L.join("\n");
+}
+function render(p){
+ const out=$("out");out.textContent="";
+ const s=card("Summary");s.appendChild(el("p","sum",p.summary||""));
+ const a=p.audience||{};const lab={age_primary:"Main age group",age_secondary:"Also test",gender:"Gender",income:"Income level",languages:"Languages",devices:"Devices",best_times:"Best times to run"};
+ const ac=card("Who to target","Start with the main age group, then test the second one as a separate ad set.");
+ const kv=el("div","kv");Object.keys(lab).forEach(k=>{const v=a[k]||p[k];if(v){const d=el("div");d.appendChild(el("small",null,lab[k]));d.appendChild(el("b",null,String(v)));kv.appendChild(d)}});ac.appendChild(kv);
+ if(p.interests&&p.interests.length){const c=card("Interests to select","Search for these in the platform’s detailed targeting. Add the first few, then test others one at a time.");list(c,p.interests)}
+ if(p.behaviors&&p.behaviors.length){const c=card("Behaviors and demographics");list(c,p.behaviors)}
+ if(p.keywords&&p.keywords.length){const c=card("Keywords","For search ads, video titles, descriptions and captions. Click a keyword to copy it.");chips(c,p.keywords.map(k=>k.term));list(c,p.keywords.map(k=>({name:k.term,why:k.intent})))}
+ if(p.hashtags&&p.hashtags.length){const c=card("Hashtags");chips(c,p.hashtags)}
+ if(p.exclusions&&p.exclusions.length){const c=card("Exclude these","Removing them stops wasted spend.");chips(c,p.exclusions,"x")}
+ if(p.custom_audiences&&p.custom_audiences.length){const c=card("Custom and lookalike audiences");chips(c,p.custom_audiences)}
+ if(p.placements&&p.placements.length){const c=card("Where to show ads");chips(c,p.placements)}
+ if(p.content_angles&&p.content_angles.length){const c=card("Content angles that fit this audience");list(c,p.content_angles)}
+ if(p.budget_split&&p.budget_split.length){const c=card("Budget split");p.budget_split.forEach(b=>{const d=el("div","bar");const t=el("div","t");t.appendChild(el("span",null,b.stage));t.appendChild(el("b",null,b.percent+"%"));d.appendChild(t);const tr=el("div","track");const f=el("div","fill");f.style.width=Math.max(0,Math.min(100,+b.percent||0))+"%";tr.appendChild(f);d.appendChild(tr);c.appendChild(d)})}
+ if(p.test_plan&&p.test_plan.length){const c=card("How to test it");const ol=el("ol");ol.style.margin="0";ol.style.paddingLeft="20px";p.test_plan.forEach(x=>ol.appendChild(el("li",null,x)));c.appendChild(ol)}
+ if(p.risks&&p.risks.length){const c=card("Watch out for");const u=el("ul");u.style.margin="0";u.style.paddingLeft="20px";p.risks.forEach(x=>u.appendChild(el("li",null,x)));c.appendChild(u)}
+ const t=el("div","tools");const cp=el("button",null,"Copy full plan");cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(last).then(()=>{cp.textContent="Copied"}).catch(()=>{})};t.appendChild(cp);out.appendChild(t);
+}
+$("go").onclick=async()=>{
+ const aud=$("aud").value.trim(),st=$("status");
+ if(!aud){st.className="";st.textContent="Describe an interest or audience first.";return}
+ const btn=$("go");btn.disabled=true;st.className="";st.textContent="Building your plan…";$("out").textContent="";
+ try{
+  const r=await fetch("/api/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aud,plat:$("plat").value,goal:$("goal").value,loc:$("loc").value.trim()})});
+  if(!r.ok){const er=new Error("failed");er.code=r.status===429?"rate_limited":"failed";throw er}
+  const p=await r.json();
+  last=plainText(p);render(p);st.textContent="";
+ }catch(e){
+  st.className="err";
+  st.textContent=e&&e.code==="not_granted"?"Permission was declined, so the plan can’t be built.":e&&e.code==="rate_limited"?"Too many requests. Wait a minute and try again.":"Couldn’t build the plan. Try again with a shorter description.";
+ }finally{btn.disabled=false}
+};
+</script>
+</body>
+</html>
