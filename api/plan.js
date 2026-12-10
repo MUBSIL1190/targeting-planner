@@ -1,5 +1,3 @@
-// Vercel serverless function: POST /api/plan
-// The API key stays here on the server. Never put it in the frontend.
 const hits = new Map();
 function limited(ip) {
   const now = Date.now(), hour = 3600000, max = Number(process.env.HOURLY_LIMIT) || 10;
@@ -10,7 +8,7 @@ function limited(ip) {
 const clip = (s, n) => String(s || "").slice(0, n);
 const SCHEMA = `Return ONLY valid JSON, no markdown, with this shape:
 {"summary":"2 sentences: who to reach and the best approach",
-"audience":{"age_primary":"e.g. 25–34 (reason)","age_secondary":"...","gender":"...","income":"...","languages":"...","devices":"...","best_times":"..."},
+"audience":{"age_primary":"e.g. 25-34 (reason)","age_secondary":"...","gender":"...","income":"...","languages":"...","devices":"...","best_times":"..."},
 "interests":[{"name":"exact interest name as it appears in ad platform targeting","why":"short reason"}] (8-12 items),
 "behaviors":[{"name":"behavior or demographic option","why":"..."}] (4-6),
 "keywords":[{"term":"search or video keyword","intent":"buyer / researcher / casual"}] (12-16),
@@ -38,22 +36,28 @@ Location: ${clip(b.loc, 80) || "not specified"}
 Use real targeting option names the platform commonly offers. Be specific, not generic. Write in English.
 ${SCHEMA}`;
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": process.env.ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: process.env.MODEL || "claude-sonnet-5-5",
-        max_tokens: 3000,
-        messages: [{ role: "user", content: prompt }],
-      }),
-    });
-    if (!r.ok) return res.status(502).json({ error: "upstream_" + r.status });
+    const model = process.env.MODEL || "gemini-2.5-flash";
+    const r = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY,
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json", maxOutputTokens: 8000 },
+        }),
+      }
+    );
+    if (!r.ok) {
+      const t = await r.text().catch(() => "");
+      return res.status(502).json({ error: "upstream_" + r.status, detail: t.slice(0, 300) });
+    }
     const data = await r.json();
-    const text = (data.content || []).map(c => c.text || "").join("");
+    const parts = (((data.candidates || [])[0] || {}).content || {}).parts || [];
+    const text = parts.map(p => p.text || "").join("");
     const clean = text.replace(/```json|```/g, "").trim();
     return res.status(200).json(JSON.parse(clean));
   } catch (e) {
