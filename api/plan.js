@@ -21,6 +21,12 @@ const SCHEMA = `Return ONLY valid JSON, no markdown, with this shape:
 "test_plan":["step"] (4-5),
 "risks":["policy or targeting limits, e.g. restricted categories, small audience"] (2-4)}`;
 
+const MODELS = [
+  process.env.MODEL || "gemini-3.5-flash-lite",
+  "gemini-3.5-flash",
+  "gemini-3.1-flash-lite",
+];
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
@@ -35,32 +41,45 @@ Goal: ${clip(b.goal, 60)}
 Location: ${clip(b.loc, 80) || "not specified"}
 Use real targeting option names the platform commonly offers. Be specific, not generic. Write in English.
 ${SCHEMA}`;
-  try {
-       const model = process.env.MODEL || "gemini-3.5-flash-lite";
-    const r = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
-      {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-goog-api-key": process.env.GEMINI_API_KEY,
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json", maxOutputTokens: 8000 },
-        }),
+
+  let lastStatus = 0;
+  let lastDetail = "";
+  for (const model of MODELS) {
+    try {
+      const r = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-goog-api-key": process.env.GEMINI_API_KEY,
+          },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json", maxOutputTokens: 8000 },
+          }),
+        }
+      );
+      if (r.ok) {
+        const data = await r.json();
+        const parts = (((data.candidates || [])[0] || {}).content || {}).parts || [];
+        const text = parts.map(p => p.text || "").join("");
+        const clean = text.replace(/```json|```/g, "").trim();
+        try {
+          return res.status(200).json(JSON.parse(clean));
+        } catch (e) {
+          lastStatus = 200;
+          lastDetail = "bad_json from " + model;
+          continue;
+        }
       }
-    );
-    if (!r.ok) {
-      const t = await r.text().catch(() => "");
-      return res.status(502).json({ error: "upstream_" + r.status, detail: t.slice(0, 300) });
+      lastStatus = r.status;
+      lastDetail = model + ": " + (await r.text().catch(() => "")).slice(0, 200);
+      if ([404, 429, 500, 503].includes(r.status)) continue;
+      break;
+    } catch (e) {
+      lastDetail = model + ": network error";
     }
-    const data = await r.json();
-    const parts = (((data.candidates || [])[0] || {}).content || {}).parts || [];
-    const text = parts.map(p => p.text || "").join("");
-    const clean = text.replace(/```json|```/g, "").trim();
-    return res.status(200).json(JSON.parse(clean));
-  } catch (e) {
-    return res.status(500).json({ error: "failed" });
   }
+  return res.status(502).json({ error: "upstream_" + lastStatus, detail: lastDetail });
 };
