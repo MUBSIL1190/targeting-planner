@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Targeting Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f5;--surface:#fff;--ink:#17252f;--mute:#5d6f7c;--line:#d5dee5;--accent:#1f5bd8;--accent2:#e8eefc;--warn:#b4570b;--good:#17803d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a22;--surface:#17252f;--ink:#e8eef2;--mute:#93a5b2;--line:#2b3d4a;--accent:#6b9bff;--accent2:#1d2f52;--warn:#f0a35c;--good:#5fcf8a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:1.7rem;margin:0 0 4px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{display:block;font-size:.82rem;font-weight:700;margin-bottom:5px}
+textarea,input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:92px;resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.f{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+@media(max-width:800px){.f{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.f{grid-template-columns:1fr}}
+.go{margin-top:14px;font:inherit;font-weight:700;padding:11px 20px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+.go[disabled]{opacity:.6;cursor:wait}
+.ex{margin-top:10px;font-size:.82rem;color:var(--mute)}
+.ex button{font:inherit;font-size:.8rem;margin:3px 4px 0 0;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--accent);cursor:pointer}
+#status{margin:18px 0 0;color:var(--mute)}
+#status.err{color:var(--warn)}
+#out{margin-top:18px;display:grid;gap:14px}
+.card h2{font-size:.98rem;margin:0 0 4px;font-weight:800}
+.card h3{font-size:.85rem;margin:14px 0 6px;font-weight:800;color:var(--mute)}
+.card .why{font-size:.8rem;color:var(--mute);margin:0 0 10px}
+.sum{font-size:1.05rem;font-weight:600;margin:0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kv div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.kv small{display:block;color:var(--mute);font-size:.75rem}
+.kv b{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.85rem;font-weight:600;padding:5px 11px;border-radius:99px;border:0;background:var(--accent2);color:var(--accent);cursor:pointer;text-align:start}
+.chip.x{background:rgba(180,87,11,.14);color:var(--warn)}
+ul.l{list-style:none;margin:0;padding:0}
+ul.l li{padding:8px 0;border-top:1px solid var(--line)}
+ul.l li:first-child{border-top:0}
+ul.l li b{display:block}
+ul.l li span{font-size:.85rem;color:var(--mute)}
+.bar{margin:8px 0}
+.bar .t{display:flex;justify-content:space-between;font-size:.85rem}
+.track{height:10px;background:var(--bg);border-radius:5px;overflow:hidden;margin-top:3px}
+.fill{height:100%;background:var(--accent)}
+.res{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.res:first-of-type{border-top:0}
+.res span{color:var(--mute)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{font:inherit;font-size:.85rem;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.note{font-size:.78rem;color:var(--mute);margin-top:6px}
+.adtxt{background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 8px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Targeting Planner</h1>
+<p class="sub">Describe an interest or your audience in any language. You get a full ad plan in the same language: budget, expected results, creative direction, targeting, keywords and a test plan.</p>
+<div class="panel">
+<label for="aud">Interest or audience</label>
+<textarea id="aud" placeholder="Example: Home workout programs for busy working women"></textarea>
+<div class="ex">Try: <span id="exs"></span></div>
+<div class="f">
+<div><label for="plat">Platform</label><select id="plat"><option>Meta (Facebook and Instagram)</option><option>TikTok</option><option>YouTube and Google Ads</option><option>Snapchat</option><option>Any platform</option></select></div>
+<div><label for="goal">Goal</label><select id="goal"><option>Sales or leads</option><option>Brand awareness</option><option>App installs</option><option>Followers and engagement</option><option>Live stream viewers</option></select></div>
+<div><label for="loc">Location</label><input id="loc" placeholder="Country or city (optional)"></div>
+<div><label for="lang">Answer language</label><select id="lang"></select></div>
+</div>
+<button class="go" id="go">Build ad plan</button>
+</div>
+<p id="status" role="status"></p>
+<div id="out"></div>
+<p class="note">Plans come from general marketing knowledge, not live platform data. Budgets and results are estimates, not promises. Check audience sizes and option names inside your ad platform before you spend.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const LANGS=["Auto-detect","English","Malayalam","Hindi","Tamil","Telugu","Kannada","Bengali","Urdu","Arabic","Persian","Turkish","French","Spanish","Portuguese","German","Russian","Indonesian","Chinese","Japanese","Korean"];
+LANGS.forEach((l,i)=>{const o=document.createElement("option");o.textContent=l;o.value=i===0?"auto":l;$("lang").appendChild(o)});
+const EX=["Yoga for beginners","Mobile gamers who watch live streams","Luxury real estate buyers","ചെറുപ്പക്കാർക്കുള്ള ഓൺലൈൻ കോഡിങ് കോഴ്സുകൾ"];
+EX.forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{$("aud").value=t};$("exs").appendChild(b)});
+let last="",labels={};
+const t=s=>(labels&&labels[s])||s;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function card(title,why){const c=el("section","panel card");c.appendChild(el("h2",null,t(title)));if(why)c.appendChild(el("p","why",t(why)));$("out").appendChild(c);return c}
+function sub(c,title){c.appendChild(el("h3",null,t(title)))}
+function chips(c,arr,cls){const w=el("div","chips");(arr||[]).forEach(x=>{const b=el("button","chip "+(cls||""),String(x));b.title="Click to copy";b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(String(x)).catch(()=>{})};w.appendChild(b)});c.appendChild(w)}
+function list(c,arr){const u=el("ul","l");(arr||[]).forEach(x=>{const li=el("li");li.appendChild(el("b",null,x.name||x.term||x.angle||""));const d=x.why||x.intent||x.detail||"";if(d)li.appendChild(el("span",null,d));u.appendChild(li)});c.appendChild(u)}
+function bullets(c,arr){const u=el("ul");u.style.margin="0";u.style.paddingInlineStart="20px";(arr||[]).forEach(x=>u.appendChild(el("li",null,String(x))));c.appendChild(u)}
+function kvbox(c,pairs){const kv=el("div","kv");pairs.forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!==""){const d=el("div");d.appendChild(el("small",null,t(k)));d.appendChild(el("b",null,String(v)));kv.appendChild(d)}});c.appendChild(kv)}
+function money(cur,v){return v==null||v===""?"":((cur?cur+" ":"")+v)}
+function plainText(p){
+ const L=[p.summary||""];const add=(h,arr)=>{if(arr&&arr.length){L.push("","## "+t(h));arr.forEach(x=>L.push("- "+x))}};
+ const a=p.ad_plan||{},b=a.budget||{},cd=a.creative_direction||{};
+ L.push("","## "+t("Your ad plan"),a.objective||"",a.why_ads||"");
+ L.push(t("Daily budget")+": "+money(b.currency,b.daily_start),t("Test period")+": "+(b.test_days||"")+" "+t("days"),t("Total test budget")+": "+money(b.currency,b.test_total),t("Then scale")+": "+(b.scale_after||""));
+ add("Expected results",(a.expected_results||[]).map(r=>r.metric+": "+r.low+" - "+r.high));
+ add("Creative mix",(a.creative_mix||[]).map(m=>m.count+" x "+m.format+" - "+m.purpose));
+ L.push("","## "+t("Creative direction"),t("Big idea")+": "+(cd.big_idea||""),t("Tone")+": "+(cd.tone||""),t("Visual style")+": "+(cd.visual_style||""));
+ add("Hooks",cd.hooks);add("Headlines",cd.headlines);add("Ad texts",cd.primary_texts);add("Call to action",cd.ctas);
+ add("Video script",(cd.video_script||[]).map(s=>s.time+": "+s.scene));add("Do",cd.do);add("Do not",cd.dont);
+ const au=p.audience||{};L.push("","## "+t("Who to target"));Object.entries(au).forEach(([k,v])=>L.push(k+": "+v));
+ add("Interests to select",(p.interests||[]).map(x=>x.name+" - "+(x.why||"")));
+ add("Behaviors and demographics",(p.behaviors||[]).map(x=>x.name+" - "+(x.why||"")));
+ add("Keywords",(p.keywords||[]).map(x=>x.term+" ("+(x.intent||"")+")"));
+ add("Hashtags",p.hashtags);add("Exclude these",p.exclusions);add("Custom and lookalike audiences",p.custom_audiences);add("Where to show ads",p.placements);
+ add("Content angles that fit this audience",(p.content_angles||[]).map(x=>x.angle+" - "+(x.detail||"")));
+ add("Budget split",(p.budget_split||[]).map(x=>x.stage+": "+x.percent+"%"));
+ add("How to test it",p.test_plan);add("Watch out for",p.risks);
+ return L.join("\n");
+}
+function render(p){
+ labels=p.labels&&typeof p.labels==="object"?p.labels:{};
+ const out=$("out");out.textContent="";out.dir=p.rtl?"rtl":"ltr";
+ const s=card("Summary");s.appendChild(el("p","sum",p.summary||""));
+ const a=p.ad_plan||{},b=a.budget||{},cd=a.creative_direction||{};
+ if(a.objective||a.why_ads){
+  const c=card("Your ad plan");
+  if(a.objective)c.appendChild(el("p","sum",a.objective));
+  if(a.why_ads){sub(c,"Why run ads");c.appendChild(el("p",null,a.why_ads))}
+  sub(c,"Starting budget");
+  kvbox(c,[["Daily budget",money(b.currency,b.daily_start)],["Test period",b.test_days?b.test_days+" "+t("days"):""],["Total test budget",money(b.currency,b.test_total)]]);
+  if(b.scale_after){const d=el("p",null,t("Then scale")+": "+b.scale_after);d.style.marginTop="10px";c.appendChild(d)}
+  if((a.expected_results||[]).length){
+   sub(c,"Expected results");
+   a.expected_results.forEach(r=>{const d=el("div","res");d.appendChild(el("span",null,r.metric||""));d.appendChild(el("b",null,(r.low||"")+" – "+(r.high||"")));c.appendChild(d)});
+   c.appendChild(el("p","note",t("Estimates only, not guaranteed. Real results depend on your offer, creative and competition.")));
+  }
+ }
+ const au=p.audience||{};const lab={age_primary:"Main age group",age_secondary:"Also test",gender:"Gender",income:"Income level",languages:"Languages",devices:"Devices",best_times:"Best times to run"};
+ const ac=card("Who to target","Start with the main age group, then test the second one as a separate ad set.");
+ kvbox(ac,Object.keys(lab).map(k=>[lab[k],au[k]||p[k]]));
+ if((p.interests||[]).length){const c=card("Interests to select","Search for these in the detailed targeting of the platform. Add the first few, then test others one at a time.");list(c,p.interests)}
+ if((p.behaviors||[]).length){const c=card("Behaviors and demographics");list(c,p.behaviors)}
+ if((p.keywords||[]).length){const c=card("Keywords","For search ads, video titles, descriptions and captions. Click a keyword to copy it.");chips(c,p.keywords.map(k=>k.term));list(c,p.keywords.map(k=>({name:k.term,why:k.intent})))}
+ if((p.hashtags||[]).length){const c=card("Hashtags");chips(c,p.hashtags)}
+ if((p.exclusions||[]).length){const c=card("Exclude these","Removing them stops wasted spend.");chips(c,p.exclusions,"x")}
+ if((p.custom_audiences||[]).length){const c=card("Custom and lookalike audiences");chips(c,p.custom_audiences)}
+ if((p.placements||[]).length){const c=card("Where to show ads");chips(c,p.placements)}
+ if(cd.big_idea||(a.creative_mix||[]).length){
+  if((a.creative_mix||[]).length){const c=card("Creative mix");list(c,a.creative_mix.map(m=>({name:m.count+" × "+m.format,why:m.purpose})))}
+  const c=card("Creative direction");
+  kvbox(c,[["Big idea",cd.big_idea],["Tone",cd.tone],["Visual style",cd.visual_style]]);
+  if((cd.hooks||[]).length){sub(c,"Hooks");bullets(c,cd.hooks)}
+  if((cd.headlines||[]).length){sub(c,"Headlines");chips(c,cd.headlines)}
+  if((cd.primary_texts||[]).length){sub(c,"Ad texts");cd.primary_texts.forEach(x=>c.appendChild(el("div","adtxt",x)))}
+  if((cd.ctas||[]).length){sub(c,"Call to action");chips(c,cd.ctas)}
+  if((cd.video_script||[]).length){sub(c,"Video script");list(c,cd.video_script.map(v=>({name:v.time,why:v.scene})))}
+  if((cd.do||[]).length){sub(c,"Do");bullets(c,cd.do)}
+  if((cd.dont||[]).length){sub(c,"Do not");bullets(c,cd.dont)}
+ }
+ if((p.content_angles||[]).length){const c=card("Content angles that fit this audience");list(c,p.content_angles)}
+ if((p.budget_split||[]).length){const c=card("Budget split");p.budget_split.forEach(x=>{const d=el("div","bar");const r=el("div","t");r.appendChild(el("span",null,x.stage));r.appendChild(el("b",null,x.percent+"%"));d.appendChild(r);const tr=el("div","track");const f=el("div","fill");f.style.width=Math.max(0,Math.min(100,+x.percent||0))+"%";tr.appendChild(f);d.appendChild(tr);c.appendChild(d)})}
+ if((p.test_plan||[]).length){const c=card("How to test it");const ol=el("ol");ol.style.margin="0";ol.style.paddingInlineStart="20px";p.test_plan.forEach(x=>ol.appendChild(el("li",null,x)));c.appendChild(ol)}
+ if((p.risks||[]).length){const c=card("Watch out for");bullets(c,p.risks)}
+ const tl=el("div","tools");const cp=el("button",null,t("Copy full plan"));cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(last).then(()=>{cp.textContent=t("Copied")}).catch(()=>{})};tl.appendChild(cp);out.appendChild(tl);
+}
+$("go").onclick=async()=>{
+ const aud=$("aud").value.trim(),st=$("status");
+ if(!aud){st.className="";st.textContent="Describe an interest or audience first.";return}
+ const btn=$("go");btn.disabled=true;st.className="";st.textContent="Building your plan… this can take up to a minute.";$("out").textContent="";
+ try{
+  const r=await fetch("/api/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aud,plat:$("plat").value,goal:$("goal").value,loc:$("loc").value.trim(),lang:$("lang").value})});
+  if(!r.ok){const er=new Error("failed");er.code=r.status===429?"rate_limited":"failed";throw er}
+  const p=await r.json();
+  labels=p.labels&&typeof p.labels==="object"?p.labels:{};
+  last=plainText(p);render(p);st.textContent="";
+ }catch(e){
+  st.className="err";
+  st.textContent=e&&e.code==="rate_limited"?"Too many requests. Wait a while and try again.":"Couldn’t build the plan. Please try again.";
+ }finally{btn.disabled=false}
+};
+</script>
+</body>
+</html>
