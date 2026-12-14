@@ -36,7 +36,7 @@ Location: ${clip(b.loc, 80) || "not specified"}
 Use real targeting option names the platform commonly offers. Be specific, not generic. Write in English.
 ${SCHEMA}`;
   try {
-    const model = process.env.MODEL || ""gemini-3.5-flash-lite";";
+       const model = process.env.MODEL || "gemini-3.5-flash-lite";
     const r = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
       {
