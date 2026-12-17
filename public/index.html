@@ -56,11 +56,48 @@ ul.l li span{font-size:.85rem;color:var(--mute)}
 .tools button{font:inherit;font-size:.85rem;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .note{font-size:.78rem;color:var(--mute);margin-top:6px}
 .adtxt{background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 8px;white-space:pre-wrap}
+
+[hidden]{display:none!important}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.top h1{margin:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:700;font-size:.9rem;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.tab[aria-current=page]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tool2{display:grid;grid-template-columns:1fr 220px auto;gap:10px;margin:0 0 14px}
+@media(max-width:700px){.tool2{grid-template-columns:1fr}}
+.adgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.adc{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.adc img{width:100%;height:170px;object-fit:cover;background:var(--bg)}
+.adb{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.adb h3{margin:0;font-size:1rem}
+.cat{align-self:flex-start;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--accent2);color:var(--accent)}
+.biz{margin:0;font-size:.82rem;color:var(--mute)}
+.desc{margin:0;font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.arow{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px;align-items:center}
+.abtn{font:inherit;font-size:.82rem;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;cursor:pointer}
+.abtn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.abtn.del{color:var(--warn)}
+select.mini{width:auto;padding:5px 8px;font-size:.82rem}
+.meta{margin:0;font-size:.75rem;color:var(--mute)}
+.empty{color:var(--mute)}
+.msg{margin:10px 0 0;font-size:.9rem}
+.msg.err{color:var(--warn)}
+.msg.ok{color:var(--good)}
+.hp{position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden}
+.foot{margin-top:40px;font-size:.78rem;color:var(--mute);text-align:center}
+.foot a{color:var(--mute)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.fgrid{grid-template-columns:1fr}}
+.full{grid-column:1/-1}
+.panel h2{margin:0 0 10px;font-size:1.05rem}
+.bar2{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;align-items:center}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>Targeting Planner</h1>
+<header class="top"><h1>Targeting Planner</h1>
+<nav class="tabs" aria-label="Sections"><button class="tab" id="nav-plan" aria-current="page">Plan</button><button class="tab" id="nav-ads" aria-current="false">Ads</button></nav></header>
+<section id="tab-plan">
 <p class="sub">Describe an interest or your audience in any language. You get a full ad plan in the same language: budget, expected results, creative direction, targeting, keywords and a test plan.</p>
 <div class="panel">
 <label for="aud">Interest or audience</label>
@@ -77,6 +114,55 @@ ul.l li span{font-size:.85rem;color:var(--mute)}
 <p id="status" role="status"></p>
 <div id="out"></div>
 <p class="note">Plans come from general marketing knowledge, not live platform data. Budgets and results are estimates, not promises. Check audience sizes and option names inside your ad platform before you spend.</p>
+</section>
+
+<section id="tab-ads" hidden>
+<p class="sub">Products and services from local businesses. Want yours here? Send an ad and it goes live after review.</p>
+<div class="tool2">
+<input id="adSearch" type="search" placeholder="Search ads" aria-label="Search ads">
+<select id="adCat" aria-label="Category"></select>
+<button class="go" id="adNew" style="margin-top:0">Advertise here</button>
+</div>
+<p id="adsStatus" class="empty" role="status"></p>
+<div id="adsGrid" class="adgrid"></div>
+<div id="adFormWrap" class="panel" style="margin-top:18px" hidden>
+<h2>Send your ad</h2>
+<p class="sub" style="margin-bottom:12px">Your ad is reviewed first. Phone and website you enter will be shown publicly on the ad.</p>
+<form id="adForm">
+<div class="fgrid">
+<div><label for="adBiz">Business name</label><input id="adBiz" maxlength="120" required></div>
+<div><label for="adTitle">Ad title</label><input id="adTitle" maxlength="150" required></div>
+<div class="full"><label for="adDesc">Description</label><textarea id="adDesc" maxlength="1000" required></textarea></div>
+<div><label for="adFormCat">Category</label><select id="adFormCat"></select></div>
+<div><label for="adLink">Website (optional)</label><input id="adLink" maxlength="500" placeholder="example.com"></div>
+<div><label for="adPhone">Phone or WhatsApp (optional)</label><input id="adPhone" maxlength="40" placeholder="+971 ..."></div>
+<div><label for="adImg">Photo (optional, max 2 MB)</label><input id="adImg" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div class="hp" aria-hidden="true"><label for="adHp">Leave empty</label><input id="adHp" tabindex="-1" autocomplete="off"></div>
+</div>
+<button class="go" id="adSend" type="submit">Send for review</button>
+<p id="adMsg" class="msg" role="status"></p>
+</form>
+</div>
+</section>
+
+<section id="tab-admin" hidden>
+<div id="admLogin" class="panel" style="max-width:420px">
+<h2>Admin login</h2>
+<form id="admForm">
+<label for="admEmail">Email</label><input id="admEmail" type="email" autocomplete="username" required>
+<label for="admPass" style="margin-top:10px">Password</label><input id="admPass" type="password" autocomplete="current-password" required>
+<button class="go" type="submit">Log in</button>
+<p id="admMsg" class="msg" role="status"></p>
+</form>
+</div>
+<div id="admPanel" hidden>
+<div class="bar2" id="admBar"></div>
+<p id="admStatus" class="empty" role="status"></p>
+<div id="admList" class="adgrid"></div>
+</div>
+</section>
+
+<footer class="foot"><a href="#admin">Admin</a></footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -175,6 +261,204 @@ $("go").onclick=async()=>{
   st.textContent=e&&e.code==="rate_limited"?"Too many requests. Wait a while and try again.":"Couldn’t build the plan. Please try again.";
  }finally{btn.disabled=false}
 };
+
+(function(){
+"use strict";
+const SB="https://hltqjtdfoockdsdnzohl.supabase.co";
+const KEY="sb_publishable__fny3nKzxrNsu5S6F6SOHQ_NS_47kbZ";
+const CATS=["Products","Services","Food and drink","Real estate","Cars","Jobs","Education","Health and beauty","Events","Other"];
+const g=id=>document.getElementById(id);
+const v=id=>g(id).value.trim();
+let ADS=[],ADM=[],filt="pending",token=null;
+try{token=sessionStorage.getItem("adm_tok")}catch(e){}
+function setToken(t){token=t;try{if(t)sessionStorage.setItem("adm_tok",t);else sessionStorage.removeItem("adm_tok")}catch(e){}}
+const hdr=x=>Object.assign({apikey:KEY},x||{});
+const ahdr=x=>Object.assign({apikey:KEY,Authorization:"Bearer "+token},x||{});
+function safeLink(u){if(!u)return"";let s=String(u).trim();if(!s)return"";if(!/^https?:\/\//i.test(s))s="https://"+s;try{const x=new URL(s);return(x.protocol==="http:"||x.protocol==="https:")?x.href:""}catch(e){return""}}
+function safeImg(u){return typeof u==="string"&&u.indexOf(SB+"/storage/v1/object/public/ad-images/")===0?u:""}
+function digits(p){return String(p||"").replace(/[^\d]/g,"")}
+function fillSelect(sel,first,arr){sel.textContent="";if(first!==null){const o=el("option",null,first);o.value="";sel.appendChild(o)}arr.forEach(x=>{const o=el("option",null,x);o.value=x;sel.appendChild(o)})}
+function lnk(text,href){const a=el("a","abtn",text);a.href=href;if(href.indexOf("http")===0){a.target="_blank";a.rel="noopener noreferrer nofollow"}return a}
+
+/* ---------- tabs ---------- */
+const route=()=>{const h=location.hash.replace("#","");return h==="ads"||h==="admin"?h:"plan"};
+function show(name){
+ ["plan","ads","admin"].forEach(n=>{g("tab-"+n).hidden=n!==name;const b=g("nav-"+n);if(b)b.setAttribute("aria-current",n===name?"page":"false")});
+ if(name==="ads")loadAds();
+ if(name==="admin")initAdmin();
+}
+["plan","ads"].forEach(n=>{g("nav-"+n).onclick=()=>{if(location.hash==="#"+n)show(n);else location.hash=n}});
+window.addEventListener("hashchange",()=>show(route()));
+
+/* ---------- ad card ---------- */
+function adCard(a,extra){
+ const c=el("article","adc");
+ const im=safeImg(a.image_url);
+ if(im){const i=el("img");i.src=im;i.alt=a.title||"";i.loading="lazy";c.appendChild(i)}
+ const b=el("div","adb");
+ if(a.category)b.appendChild(el("span","cat",a.category));
+ b.appendChild(el("h3",null,a.title||""));
+ b.appendChild(el("p","biz",a.business_name||""));
+ b.appendChild(el("p","desc",a.description||""));
+ const row=el("div","arow");
+ const l=safeLink(a.link);if(l)row.appendChild(lnk("Visit",l));
+ const d=digits(a.phone);if(d){row.appendChild(lnk("Call","tel:"+d));row.appendChild(lnk("WhatsApp","https://wa.me/"+d))}
+ if(row.children&&row.children.length)b.appendChild(row);
+ if(extra)b.appendChild(extra);
+ c.appendChild(b);return c;
+}
+
+/* ---------- public ads ---------- */
+fillSelect(g("adCat"),"All categories",CATS);
+fillSelect(g("adFormCat"),"Choose a category",CATS);
+async function loadAds(){
+ const st=g("adsStatus");st.textContent="Loading…";
+ try{
+  const r=await fetch(SB+"/rest/v1/ads?select=id,created_at,business_name,title,description,category,link,phone,image_url&status=eq.approved&order=created_at.desc&limit=200",{headers:hdr()});
+  if(!r.ok)throw new Error(String(r.status));
+  ADS=await r.json();st.textContent="";renderAds();
+ }catch(e){st.textContent="Couldn’t load ads right now. Please try again later."}
+}
+function renderAds(){
+ const q=v("adSearch").toLowerCase(),cat=g("adCat").value,box=g("adsGrid");
+ const list=ADS.filter(a=>(!cat||a.category===cat)&&(!q||[a.title,a.business_name,a.description,a.category].join(" ").toLowerCase().indexOf(q)>-1));
+ box.textContent="";
+ if(!list.length){box.appendChild(el("p","empty",ADS.length?"No ads match your search.":"No ads yet. Be the first to advertise here."));return}
+ list.forEach(a=>box.appendChild(adCard(a)));
+}
+g("adSearch").addEventListener("input",renderAds);
+g("adCat").addEventListener("change",renderAds);
+g("adNew").onclick=()=>{const w=g("adFormWrap");w.hidden=false;g("adBiz").focus()};
+
+g("adForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const m=g("adMsg"),btn=g("adSend");
+ const say=(t,ok)=>{m.textContent=t;m.className="msg "+(ok?"ok":"err")};
+ if(g("adHp").value){say("Thanks! Your ad was sent for review.",true);return}
+ try{const last=+localStorage.getItem("ad_last")||0;if(Date.now()-last<60000){say("Please wait a minute before sending another ad.");return}}catch(x){}
+ const linkRaw=v("adLink"),link=safeLink(linkRaw);
+ if(linkRaw&&!link){say("The website link does not look right.");return}
+ const file=g("adImg").files&&g("adImg").files[0];
+ if(file){
+  if(["image/jpeg","image/png","image/webp"].indexOf(file.type)<0){say("Photo must be JPG, PNG or WebP.");return}
+  if(file.size>2097152){say("Photo must be under 2 MB.");return}
+ }
+ btn.disabled=true;say("Sending…",true);
+ try{
+  let image_url=null;
+  if(file){
+   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   const id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2);
+   const name=id+"."+ext;
+   const up=await fetch(SB+"/storage/v1/object/ad-images/"+name,{method:"POST",headers:hdr({"Content-Type":file.type,"x-upsert":"false"}),body:file});
+   if(!up.ok)throw new Error("photo "+up.status);
+   image_url=SB+"/storage/v1/object/public/ad-images/"+name;
+  }
+  const body={business_name:v("adBiz"),title:v("adTitle"),description:v("adDesc"),category:g("adFormCat").value||null,link:link||null,phone:v("adPhone")||null,image_url:image_url};
+  const r=await fetch(SB+"/rest/v1/ads",{method:"POST",headers:hdr({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify(body)});
+  if(!r.ok)throw new Error("save "+r.status);
+  try{localStorage.setItem("ad_last",String(Date.now()))}catch(x){}
+  g("adForm").reset();say("Thanks! Your ad was sent for review. It appears here once it is approved.",true);
+ }catch(err){say("Couldn’t send your ad ("+(err&&err.message?err.message:"error")+"). Please try again.")}
+ finally{btn.disabled=false}
+});
+
+/* ---------- admin ---------- */
+function logout(msg){setToken(null);ADM=[];g("admPanel").hidden=true;g("admLogin").hidden=false;const m=g("admMsg");m.textContent=msg||"";m.className="msg err"}
+function initAdmin(){if(token){g("admLogin").hidden=true;g("admPanel").hidden=false;loadAdmin()}else{g("admLogin").hidden=false;g("admPanel").hidden=true}}
+g("admForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const m=g("admMsg");m.className="msg";m.textContent="Logging in…";
+ try{
+  const r=await fetch(SB+"/auth/v1/token?grant_type=password",{method:"POST",headers:hdr({"Content-Type":"application/json"}),body:JSON.stringify({email:v("admEmail"),password:g("admPass").value})});
+  if(!r.ok){m.className="msg err";m.textContent="Wrong email or password.";return}
+  const j=await r.json();setToken(j.access_token);g("admPass").value="";m.textContent="";initAdmin();
+ }catch(err){m.className="msg err";m.textContent="Couldn’t log in. Please try again."}
+});
+async function loadAdmin(){
+ const st=g("admStatus");st.textContent="Loading…";
+ try{
+  const r=await fetch(SB+"/rest/v1/ads?select=*&order=created_at.desc&limit=300",{headers:ahdr()});
+  if(r.status===401||r.status===403){logout("Session expired. Please log in again.");return}
+  if(!r.ok)throw new Error(String(r.status));
+  ADM=await r.json();st.textContent="";renderAdmin();
+ }catch(e){st.textContent="Couldn’t load ads. Please refresh."}
+}
+async function patch(id,body){
+ try{
+  const r=await fetch(SB+"/rest/v1/ads?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:ahdr({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify(body)});
+  if(r.status===401||r.status===403){logout("Session expired. Please log in again.");return false}
+  return r.ok;
+ }catch(e){return false}
+}
+async function remove(a){
+ if(!confirm("Delete this ad permanently?"))return;
+ try{
+  const r=await fetch(SB+"/rest/v1/ads?id=eq."+encodeURIComponent(a.id),{method:"DELETE",headers:ahdr()});
+  if(r.status===401||r.status===403){logout("Session expired. Please log in again.");return}
+  const im=safeImg(a.image_url);
+  if(r.ok&&im){const path=im.split("/ad-images/")[1];if(path)fetch(SB+"/storage/v1/object/ad-images/"+path,{method:"DELETE",headers:ahdr()}).catch(()=>{})}
+ }catch(e){}
+ loadAdmin();
+}
+function renderAdmin(){
+ const bar=g("admBar");bar.textContent="";
+ const counts={pending:0,approved:0,rejected:0,all:ADM.length};
+ ADM.forEach(a=>{if(counts[a.status]!=null)counts[a.status]++});
+ ["pending","approved","rejected","all"].forEach(k=>{
+  const b=el("button","tab",k.charAt(0).toUpperCase()+k.slice(1)+" ("+counts[k]+")");
+  b.setAttribute("aria-current",k===filt?"page":"false");
+  b.onclick=()=>{filt=k;renderAdmin()};bar.appendChild(b);
+ });
+ const lo=el("button","abtn","Log out");lo.onclick=()=>logout("");bar.appendChild(lo);
+ const box=g("admList");box.textContent="";
+ const list=ADM.filter(a=>filt==="all"||a.status===filt);
+ if(!list.length){box.appendChild(el("p","empty","Nothing here."));return}
+ list.forEach(a=>box.appendChild(adminCard(a)));
+}
+function adminCard(a){
+ const x=el("div");
+ const expired=a.expires_at&&new Date(a.expires_at)<new Date();
+ x.appendChild(el("p","meta",String(a.status||"").toUpperCase()+(expired?" · EXPIRED":"")+" · Sent "+new Date(a.created_at).toLocaleString()+(a.expires_at?" · Until "+new Date(a.expires_at).toLocaleDateString():"")));
+ const row=el("div","arow");
+ const dur=el("select","mini");
+ [["30 days",30],["7 days",7],["90 days",90],["No expiry",0]].forEach(p=>{const o=el("option",null,p[0]);o.value=String(p[1]);dur.appendChild(o)});
+ row.appendChild(dur);
+ const ap=el("button","abtn pri","Approve");
+ ap.onclick=async()=>{const d=+dur.value;ap.disabled=true;const ok=await patch(a.id,{status:"approved",expires_at:d?new Date(Date.now()+d*864e5).toISOString():null});if(ok)loadAdmin();else ap.disabled=false};
+ row.appendChild(ap);
+ const rj=el("button","abtn","Reject");
+ rj.onclick=async()=>{rj.disabled=true;const ok=await patch(a.id,{status:"rejected"});if(ok)loadAdmin();else rj.disabled=false};
+ row.appendChild(rj);
+ const ed=el("button","abtn","Edit");
+ const card=adCard(a,x);
+ x.appendChild(row);
+ ed.onclick=()=>{const f=editForm(a);card.replaceWith(f)};
+ row.appendChild(ed);
+ const dl=el("button","abtn del","Delete");dl.onclick=()=>remove(a);row.appendChild(dl);
+ return card;
+}
+function editForm(a){
+ const c=el("article","adc"),b=el("div","adb");
+ const mk=(label,val,multi,max)=>{const w=el("label",null,label);const i=el(multi?"textarea":"input");i.value=val||"";i.maxLength=max;w.appendChild(i);b.appendChild(w);return i};
+ const t=mk("Title",a.title,false,150),bz=mk("Business name",a.business_name,false,120),ds=mk("Description",a.description,true,1000),lk=mk("Website",a.link,false,500),ph=mk("Phone",a.phone,false,40);
+ const cw=el("label",null,"Category"),cs=el("select");fillSelect(cs,"No category",CATS);cs.value=a.category||"";cw.appendChild(cs);b.appendChild(cw);
+ const msg=el("p","msg err");b.appendChild(msg);
+ const row=el("div","arow");
+ const sv=el("button","abtn pri","Save");
+ sv.onclick=async()=>{
+  if(!t.value.trim()||!bz.value.trim()||!ds.value.trim()){msg.textContent="Title, business name and description are required.";return}
+  const l=safeLink(lk.value);if(lk.value.trim()&&!l){msg.textContent="The website link does not look right.";return}
+  sv.disabled=true;
+  const ok=await patch(a.id,{title:t.value.trim(),business_name:bz.value.trim(),description:ds.value.trim(),link:l||null,phone:ph.value.trim()||null,category:cs.value||null});
+  if(ok)loadAdmin();else{sv.disabled=false;msg.textContent="Couldn’t save. Please try again."}
+ };
+ const cn=el("button","abtn","Cancel");cn.onclick=()=>renderAdmin();
+ row.appendChild(sv);row.appendChild(cn);b.appendChild(row);c.appendChild(b);return c;
+}
+
+show(route());
+})();
 </script>
 </body>
 </html>
