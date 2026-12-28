@@ -1,56 +1,109 @@
 const hits = new Map();
 function limited(ip) {
-  const now = Date.now(), hour = 3600000, max = Number(process.env.HOURLY_LIMIT) || 10;
+  const now = Date.now(), hour = 3600000, max = Number(process.env.HOURLY_LIMIT) || 40;
   const recent = (hits.get(ip) || []).filter(t => now - t < hour);
   if (recent.length >= max) { hits.set(ip, recent); return true; }
   recent.push(now); hits.set(ip, recent); return false;
 }
 const clip = (s, n) => String(s || "").slice(0, n);
 
-const LABEL_KEYS = [
-  "Summary", "Your ad plan", "Why run ads", "Starting budget", "Daily budget", "Test period",
-  "Total test budget", "Then scale", "Expected results", "Low", "High",
-  "Estimates only, not guaranteed. Real results depend on your offer, creative and competition.",
-  "Who to target",
-  "Start with the main age group, then test the second one as a separate ad set.",
-  "Interests to select",
-  "Search for these in the detailed targeting of the platform. Add the first few, then test others one at a time.",
-  "Behaviors and demographics", "Keywords",
-  "For search ads, video titles, descriptions and captions. Click a keyword to copy it.",
-  "Hashtags", "Exclude these", "Removing them stops wasted spend.",
-  "Custom and lookalike audiences", "Where to show ads",
-  "Creative mix", "Creative direction", "Big idea", "Tone", "Visual style", "Hooks",
-  "Headlines", "Ad texts", "Call to action", "Video script", "Do", "Do not",
-  "Content angles that fit this audience", "Budget split", "How to test it", "Watch out for",
-  "Main age group", "Also test", "Gender", "Income level", "Languages", "Devices",
-  "Best times to run", "Copy full plan", "Copied"
+const LABELS = [
+  "Campaign plan", "Strategy & budget", "Website amendments", "Launch checklist", "Creatives", "Ad copy",
+  "Marketing overview", "Field", "Detail", "Primary goals", "Campaign strategy", "Phase", "Days", "Focus", "Budget",
+  "Campaign structure", "Audience & targeting", "Activity", "Location and age", "Audience", "KPIs", "Measures", "Review",
+  "Final strategy summary", "Area", "Recommended change", "Launch check", "Checkout and basket improvements", "Item",
+  "Creative sizes & placements", "Assets", "Placement", "Ratio", "Dimensions", "Creative concept", "No.", "Direction",
+  "First 3 seconds", "What to show", "Call to action", "Primary text", "Headlines",
+  "Print / Save as PDF", "Download as HTML", "Copy as text", "Copied", "Retry",
+  "Plan at a glance", "Daily budget", "Total budget", "Campaigns", "Main objective", "Why this budget", "Objective"
 ];
 
-const SCHEMA = `Return ONLY valid JSON, no markdown, with this shape:
-{"rtl":false,
-"labels":{},
-"summary":"2 sentences: who to reach and the best approach",
-"ad_plan":{
- "objective":"campaign objective in the platform's own wording",
- "why_ads":"2-3 sentences: the concrete benefit this business gets from running ads",
- "budget":{"currency":"e.g. AED, USD, INR","daily_start":0,"test_days":0,"test_total":0,"scale_after":"when and how to raise the budget"},
- "expected_results":[{"metric":"e.g. Reach, Clicks, Leads, Sales","low":"number or range","high":"number or range"}] (3-5 items),
- "creative_mix":[{"format":"e.g. 15s vertical video, single image, carousel","count":0,"purpose":"what this creative does"}] (3-5 items),
- "creative_direction":{"big_idea":"...","tone":"...","visual_style":"...","hooks":["first 3 seconds or first line"] (4-6),"headlines":["..."] (4-6),"primary_texts":["ready to use ad text"] (3-4),"ctas":["button or call to action"] (3-4),"video_script":[{"time":"0-3s","scene":"..."}] (4-6),"do":["..."] (3-4),"dont":["..."] (3-4)}},
-"audience":{"age_primary":"e.g. 25-34 (reason)","age_secondary":"...","gender":"...","income":"...","languages":"...","devices":"...","best_times":"..."},
-"interests":[{"name":"exact interest name as it appears in ad platform targeting","why":"short reason"}] (8-12 items),
-"behaviors":[{"name":"behavior or demographic option","why":"..."}] (4-6),
-"keywords":[{"term":"search or video keyword","intent":"buyer / researcher / casual"}] (12-16),
-"hashtags":["#..."] (8-10),
-"exclusions":["..."] (4-6),
-"custom_audiences":["e.g. website visitors 30 days","lookalike 1% of buyers"] (3-5),
-"placements":["..."] (3-5),
-"content_angles":[{"angle":"...","detail":"hook idea"}] (3-4),
-"budget_split":[{"stage":"Testing","percent":30},{"stage":"Scaling winners","percent":50},{"stage":"Retargeting","percent":20}],
-"test_plan":["step"] (4-5),
-"risks":["policy or targeting limits, e.g. restricted categories, small audience"] (2-4)}
-Rules for the extra fields: "rtl" is true only if the answer language is written right to left (Arabic, Hebrew, Persian, Urdu). "labels" is an object that uses each of these English phrases exactly as a key and gives its translation in the answer language as the value: ${JSON.stringify(LABEL_KEYS)}
-Rules for ad_plan: budget numbers are plain numbers in the currency of the given location (if no location is given, use USD). Pick a realistic starting daily budget for a small test, not a huge one. Expected results must be cautious, realistic ranges for that budget over the test period, never promises.`;
+const GOAL_NAME = {
+  "Sales or leads": "Sales or Leads",
+  "Brand awareness": "Extra Reach",
+  "App installs": "App Installs",
+  "Followers and engagement": "Engagement",
+  "Live stream viewers": "Live Viewers"
+};
+
+function langRule(lang) {
+  if (lang && lang.toLowerCase() !== "auto") return "Write every text value in " + lang + ".";
+  return "Detect the language of the business description and write every text value in that same language. If it is written in English letters but is really another language (for example Malayalam, Hindi, Tamil or Arabic typed in English letters), answer in that language using its own native script.";
+}
+
+function briefOf(b) {
+  const days = Math.max(7, Math.min(90, Number(b.days) || 30));
+  const bud = clip(b.bud, 12).trim();
+  const cur = clip(b.cur, 6).trim() || "USD";
+  const goal = clip(b.goal, 60) || "Sales or leads";
+  const a = Math.round(days / 3), c = Math.round(2 * days / 3);
+  const cc = days <= 14 ? [2, 2, 3, 1] : days <= 30 ? [4, 2, 4, 2] : days <= 60 ? [5, 3, 6, 2] : [6, 3, 8, 3];
+  const total = cc.reduce((x, y) => x + y, 0);
+  const ids = (from, n) => Array.from({ length: n }, (_, i) => "C" + String(from + i).padStart(2, "0"));
+  const r1 = ids(1, cc[0]), r2 = ids(1 + cc[0], cc[1]), r3 = ids(1 + cc[0] + cc[1], cc[2]), r4 = ids(1 + cc[0] + cc[1] + cc[2], cc[3]);
+  return {
+    days, a, c, goal, cur, cc, total, r1, r2, r3, r4,
+    goalName: GOAL_NAME[goal] || "Goal",
+    text: [
+      "Brand or business: " + (clip(b.brand, 80) || "not given"),
+      "Interest, product and audience details: " + clip(b.aud, 900),
+      "Location or markets: " + (clip(b.loc, 120) || "not given, so infer a sensible market from the details or write to be confirmed"),
+      "Platform: " + (clip(b.plat, 60) || "Meta (Facebook and Instagram)"),
+      "Goal: " + goal,
+      "Daily budget: " + (bud ? bud + " " + cur + " per day" : "not given, so YOU must recommend a realistic daily budget in " + cur + " for this business, market and goal, and explain why"),
+      "Duration: " + days + " days",
+      "Website: " + (clip(b.web, 200) || "not given")
+    ].join("\n")
+  };
+}
+
+const COMMON = "You are a senior paid-media strategist at a performance marketing agency writing a client-ready campaign document. Be concrete and specific to this brand and product, not generic. Do not invent facts about the brand that are not in the brief: where something is unknown write \"to be confirmed\". Use plain, professional language. Money values use the given currency. Return ONLY valid JSON, no markdown.";
+
+const FOUR = "The plan always has exactly four campaigns in this order: \"1 · Awareness\", \"2 · Traffic\", \"3 · {GOAL}\" and \"4 · Retargeting\". Retargeting starts after the testing phase and is funded from the goal campaign budget.";
+
+function promptFor(part, b) {
+  const br = briefOf(b);
+  const four = FOUR.replace("{GOAL}", br.goalName);
+  const head = COMMON + "\n\nBRIEF\n" + br.text + "\n\nLANGUAGE RULE: " + langRule(clip(b.lang, 40).trim()) + " Keep JSON keys in English.\n\n";
+  if (part === "strategy") {
+    return head + four + "\nSplit the " + br.days + " days into three phases: Testing (days 1-" + br.a + "), Optimization (days " + (br.a + 1) + "-" + br.c + ") and Scaling (days " + (br.c + 1) + "-" + br.days + ", results-driven, never automatic). Give budgets as numbers with the currency. The plan has exactly " + br.total + " creatives (" + br.cc.join(", ") + " across the four campaigns). If the daily budget was not given, recommend one yourself.\nReturn JSON of this shape:\n" +
+`{"currency":"${br.cur}",
+"intro":"2-3 sentences on what this campaign does for the brand",
+"recommendation":{"daily":"recommended daily budget with currency","total":"total for the whole duration with currency","campaigns":"4","creatives":"${br.total}","objective":"the main campaign objective in the platform's wording","why":"2-3 sentences explaining why this budget, these objectives and this many creatives fit the business"},
+"budget_line":"one sentence: launch daily budget split across the four campaigns and the total for the whole duration",
+"overview":[{"field":"Client","detail":""},{"field":"Markets","detail":""},{"field":"Platforms","detail":""},{"field":"Language","detail":""},{"field":"Duration","detail":""},{"field":"Campaign structure","detail":""},{"field":"Creatives","detail":"${br.total} creatives and their formats"},{"field":"Reporting","detail":""},{"field":"Proposed launch spend","detail":""},{"field":"Budget ceiling","detail":"total ceiling for the duration; spend depends on confirmed results"}],
+"goals":["measurable goal"] (4-6 items),
+"phases":[{"phase":"1. Testing","days":"1-${br.a}","focus":"","budget":""},{"phase":"2. Optimization","days":"${br.a + 1}-${br.c}","focus":"","budget":""},{"phase":"3. Scaling","days":"${br.c + 1}-${br.days}","focus":"","budget":""}],
+"budget_note":"how to review weekly; increase spend by up to 20% per approved step only on proven ads; when to reduce or pause; maximum cost per result and target return are to be confirmed before scaling",
+"campaigns":[{"name":"1 · Awareness","objective":"platform objective, e.g. Awareness","budget":"daily budget","summary":"ad sets and placements","adsets":[{"name":"","detail":""}]}] (exactly four, in the order above),
+"audiences":[{"activity":"campaign name","location_age":"","audience":"who to include and exclude"}] (one row per campaign, four rows),
+"kpis":[{"activity":"campaign name","measures":"","review":"how often and what to do"}] (four rows),
+"summary":"final strategy summary, 3-4 sentences"}`;
+  }
+  if (part === "website") {
+    return head + "Describe what must change on the website or landing page before paid traffic starts, and a launch checklist. Adapt to the business type: for a shop talk about products, cart and checkout; for a service talk about pages, booking and lead forms.\nReturn JSON of this shape:\n" +
+`{"intro":"1-2 sentences",
+"areas":[{"area":"1. Homepage or landing page","change":"recommended change","check":"how to test it before launch"}] (exactly 6 rows: 1 homepage or landing page, 2 product or service pages, 3 checkout or lead form and payment, 4 pricing, delivery, offer and terms, 5 customer trust, 6 mobile speed and in-app browser testing),
+"extras":[{"title":"improvement name","detail":"what to do"}] (3 items suited to this business, for example instalment payments, bundles, abandoned-cart or lead follow-up),
+"checklist":[{"item":"Access and billing","detail":""},{"item":"Creative approval","detail":""},{"item":"Website","detail":""},{"item":"Tracking","detail":"pixel or conversion events"},{"item":"Product catalog or lead system","detail":""},{"item":"Local store or location","detail":"only if there is a physical location, otherwise another useful item"},{"item":"Budget","detail":"confirm release date, maximum cost per result, target return and total ceiling"}]}`;
+  }
+  if (part === "creatives") {
+    return head + four + "\nDirect the ad creatives like a creative director briefing a video team. Use formats that fit the platform.\nReturn JSON of this shape:\n" +
+`{"sizes":[{"assets":"C01-C${String(br.total).padStart(2, "0")}","placement":"","ratio":"","dimensions":""}] (3 rows for this platform),
+"concept":{"title":"creative concept name","text":"4-6 sentences on the story, look and what to film"},
+"groups":[{"stage":"01 · Awareness","note":"one sentence","items":[{"id":"C01","title":"short name","format":"9:16 and 4:5 · 15s","first3":"what happens in the first 3 seconds","show":"what to show, shot by shot, 2-3 sentences","cta":"button text"}]}]}
+Exactly four groups in this order: "01 · Awareness" with exactly ${br.cc[0]} items (${br.r1.join(", ")}), "02 · Traffic" with exactly ${br.cc[1]} items (${br.r2.join(", ")}), "03 · ${br.goalName}" with exactly ${br.cc[2]} items (${br.r3.join(", ")}), "04 · Retargeting" with exactly ${br.cc[3]} items (${br.r4.join(", ")}). Use button texts the platform really offers, such as Learn More, Shop Now, Book Now, Sign Up, Get Directions.`;
+  }
+  if (part === "copy") {
+    return head + four + "\nWrite ready-to-use ad copy for each campaign.\nReturn JSON of this shape:\n" +
+`{"groups":[{"campaign":"1 · Awareness","primary":["primary text, 20-45 words, ready to paste"] (exactly 3),"headlines":["headline of at most 6 words"] (exactly 3)}]}
+Exactly four groups in the order above.`;
+  }
+  if (part === "labels") {
+    return "You translate interface labels. " + "BUSINESS DESCRIPTION (use it only to detect the language): " + clip(b.aud, 300) + "\nLANGUAGE RULE: " + langRule(clip(b.lang, 40).trim()) + "\nTranslate each of these English phrases. Return ONLY valid JSON: {\"rtl\":false,\"labels\":{}} where \"rtl\" is true only if the language is written right to left (Arabic, Hebrew, Persian, Urdu) and \"labels\" uses each English phrase exactly as a key with its translation as the value.\nPhrases: " + JSON.stringify(LABELS);
+  }
+  return null;
+}
 
 const MODELS = [
   process.env.MODEL || "gemini-3.5-flash-lite",
@@ -63,20 +116,10 @@ module.exports = async (req, res) => {
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   if (limited(ip)) return res.status(429).json({ error: "rate_limited" });
   const b = req.body || {};
-  const aud = clip(b.aud, 500).trim();
-  if (!aud) return res.status(400).json({ error: "missing audience" });
-  const lang = clip(b.lang, 40).trim();
-  const langRule = lang && lang.toLowerCase() !== "auto"
-    ? "Write every text value in " + lang + "."
-    : "Detect the language of the audience description above and write every text value in that same language. If it is written in English letters but is really another language (for example Malayalam, Hindi, Tamil or Arabic typed in English letters), answer in that language using its own native script.";
-  const prompt = `You are an expert paid-social and search media planner and creative strategist. Build a complete targeting and ad plan.
-Audience or interest: ${aud}
-Platform: ${clip(b.plat, 60)}
-Goal: ${clip(b.goal, 60)}
-Location: ${clip(b.loc, 80) || "not specified"}
-Use real targeting option names the platform commonly offers. Be specific, not generic.
-LANGUAGE RULE: ${langRule} Keep the JSON keys in English. For interests, write the name in English exactly as the ad platform shows it, followed by a translation in brackets. Write keywords and hashtags in the answer language, mixed with English terms that people really search for in that market.
-${SCHEMA}`;
+  if (!clip(b.aud, 900).trim()) return res.status(400).json({ error: "missing details" });
+  const part = clip(b.part, 20) || "strategy";
+  const prompt = promptFor(part, b);
+  if (!prompt) return res.status(400).json({ error: "unknown part" });
 
   let lastStatus = 0;
   let lastDetail = "";
@@ -92,7 +135,7 @@ ${SCHEMA}`;
           },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: "application/json", maxOutputTokens: 14000 },
+            generationConfig: { responseMimeType: "application/json", maxOutputTokens: 8000 },
           }),
         }
       );
